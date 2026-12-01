@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { EVENT_CONFIG } from '../config/event-config';
 import { useAuth } from '../contexts/AuthContext';
+import EventFactory from '../events/EventFactory';
 
 
 export function useEvents() {
@@ -27,9 +28,6 @@ export function useEvents() {
     };
 
     const addEvents = (eventData) => {
-        // const newEventsToCopy = [eventData, ...eventsToBeCopied];
-        // setEventsToBeCopied(newEventsToCopy);
-
         const newEvent = {
             id: Date.now(),
             ...eventData,
@@ -82,50 +80,15 @@ export function useEvents() {
     const persistData = (events) => {
         if (events) {
             events.map((e) => {
-                if (e.eventId === 'initCareerMode') {
-                    const career = e.data;
-                    localStorage.setItem(user.id + '_career', JSON.stringify(career));
-                }
+                let config = EVENT_CONFIG[e.eventId];
+                config.data = e.data;
+                config.commandId = e.id;
 
-                if (e.eventId === 'initMatch') {
-                    const { opposingTeam } = e.data;
-                    const { name } = opposingTeam;
-                    const fileName = (e.eventId + name);
+                const eventInstance = EventFactory.createEvent({
+                    ...config
+                });
 
-                    localStorage.setItem(fileName, JSON.stringify(e.data));
-                    localStorage.setItem('match', fileName);
-                }
-
-                if (e.eventId === 'endMatch') {
-                    const fileName = localStorage.getItem('match');
-                    localStorage.removeItem(fileName);
-                    localStorage.setItem('match', '');
-                    // const matchData = localStorage.getItem(fileName);
-                    // if (matchData) {
-                    //     const data = JSON.parse(matchData);
-
-                    // }
-                }
-
-                if (e.eventId === 'playerStatus') {
-                    const { player } = e.data;
-                    const playerName = player.name;
-                    const fileName = user.id + '_teamPlayers';
-                    let teamPlayers = [];
-                    const players = localStorage.getItem(fileName);
-
-                    if (!players) {
-                        localStorage.setItem(fileName, teamPlayers);
-                    }
-
-                    let p = teamPlayers.filter(p => p.name === playerName);
-                    console.log(player);
-                    if (p.length === 0) {
-                        teamPlayers.push(player);
-                    }
-
-                    localStorage.setItem(fileName, JSON.stringify(teamPlayers));
-                }
+                eventInstance.persistData({user, e});
             });
         }
     }

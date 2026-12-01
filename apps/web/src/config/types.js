@@ -7,13 +7,12 @@ export const TYPES = {
         icon: '⚽',
         fields: [
             { name: 'name', label: 'Nome', type: 'text', required: true },
-            { name: 'age', label: 'Idade', type: 'number', required: true, min: 15, max: 50 },
+            { name: 'age', label: 'Idade', type: 'number', min: 15, max: 50 },
             { name: 'country', label: 'País de Origem', type: 'text' },
             { name: 'shirtNumber', label: '# da Camisa', type: 'number' },
             { name: 'overall', label: 'Overall', type: 'number', min: 0, max: 100 },
             { name: 'status', label: 'Status', type: 'text' },
             { name: 'potential', label: 'Potencial', type: 'text' },
-            { name: 'position', label: 'Posição', type: 'text' },
             { name: 'team', label: 'Time', type: 'text' },
             { name: 'value', label: 'Valor de Mercado', type: 'text' },
             { name: 'salary', label: 'Salário', type: 'text' },
@@ -29,7 +28,8 @@ export const TYPES = {
             { name: 'playerPerformance', label: 'Desempenho do Jogador', type: 'select', options: ['Bom', 'Neutro', 'Ruim'], default: 'Neutro' },
             { name: 'playingTime', label: 'Tempo de Jogo', type: 'select', options: ['Bom', 'Neutro', 'Ruim'], default: 'Neutro' },
             { name: 'teamPerformance', label: 'Desempenho do Time', type: 'select', options: ['Bom', 'Neutro', 'Ruim'], default: 'Neutro' },
-            { name: 'contract', label: 'Contrato', type: 'select', options: ['Bom', 'Neutro', 'Ruim'], default: 'Neutro' }
+            { name: 'contract', label: 'Contrato', type: 'select', options: ['Bom', 'Neutro', 'Ruim'], default: 'Neutro' },
+            { name: 'position', label: 'Posição', type: 'dragdrop', options: ['GL', 'LD', 'ADD', 'ZAG', 'LE', 'ADE', 'VOL', 'MD', 'MC', 'ME', 'MEI', 'PD', 'MAD', 'SA', 'ATA', 'MAE', 'PE'] }
         ]
     },
     tatic: {
@@ -39,8 +39,8 @@ export const TYPES = {
         icon: '📋',
         fields: [
             { name: 'formation', label: 'Formação', type: 'text', placeholder: 'Ex: 4-3-3, 4-2-3-1, 4-4-2 ...' },
-            { name: 'starter', label: 'Titulares', type: 'textarea' },
-            { name: 'subs', label: 'Reservas', type: 'textarea' },
+            { name: 'starter', label: 'Titulares', type: 'dragdrop' },
+            { name: 'subs', label: 'Reservas', type: 'dragdrop' },
             { name: 'style', label: 'Estilo de Jogo', type: 'select', options: ['Ofensivo', 'Defensivo', 'Equilibrado'] },
             { name: 'strategy', label: 'Estratégia', type: 'textarea', placeholder: 'Descreva a estratégia da equipe...' }
         ]
@@ -84,7 +84,19 @@ export const TYPES = {
             { name: 'teamLeague', label: 'Liga', type: 'text', required: true },
             { name: 'teamStadium', label: 'Estádio', type: 'text' },
             { name: 'teamValue', label: 'Valor do Time', type: 'text' },
-            { name: 'budget', label: 'Verba Para Transferência', type: 'text' }
+            { name: 'budget', label: 'Verba Para Transferência', type: 'text' },
+            { name: 'weeklyBudget', label: 'Verba Semanal', type: 'text' }
+        ]
+    },
+    playerStatistics: {
+        id: 'playerStatistics',
+        label: 'Estatisticas do Jogador',
+        category: 'player',
+        fields: [
+            { name: 'matches', label: 'Jogos', type: 'number' },
+            { name: 'goals', label: 'Gols', type: 'number' },
+            { name: 'assists', label: 'Assistencias', type: 'number' },
+            { name: 'noGoals', label: 'Sem sofref gols', type: 'number' },
         ]
     }
 }

@@ -30,6 +30,13 @@ export const EVENT_CONFIG = {
             { name: 'team', label: 'Time', type: 'team', required: true },
             { name: 'competitions', label: 'Competições', type: 'text', required: true },
             { name: 'comment', label: 'Comentários', type: 'textarea', placeholder: 'Escreva algo relevante para o começo de temporada ...' }
+        ],
+        rules: [
+            '1. Utilize o contexto para fazer um overview dá última temporada, destacando o desempenho do time',
+            '2. Apresente os objetivos da nova temporada, incluindo metas de desempenho, expectativas da diretoria e desafios a serem enfrentados',
+            '3. Crie uma narrativa que envolva o jogador/técnico, destacando sua importância para o sucesso da equipe e como ele pode contribuir para alcançar os objetivos estabelecidos',
+            '4. Ao final faça uma entrevista com o jogador/técnico, explorando suas expectativas para o início da temporada',
+            '5. Ao final da entrevista mostre a reação e impressões da diretoria, da imprensa, dos setoristas e torcedores'
         ]
     },
     endSeason: {
@@ -39,6 +46,11 @@ export const EVENT_CONFIG = {
         fields: [
             { name: 'season', label: 'Temporada', type: 'text', required: true },
             { name: 'comment', label: 'Comentários', type: 'textarea', placeholder: 'Escreva algo relevante para o fim de temporada ...' }
+        ],
+        rules: [
+            '1. Utilize todo o contexto da temporada para fazer um resumo do desempenho do time, das conquistas e das dificuldades enfrentadas',
+            '2. Crie a reação da diretoria, da imprensa, dos setoristas e torcedores em relação ao desempenho do time e do jogador/técnico, se os objetivos foram alcançados ou não',
+            '3. Mostre um termometro de como o torcedor está se sentindo em relação ao desempenho do time e do jogador/técnico, destacando os pontos positivos e negativos'
         ]
     },
 
@@ -61,15 +73,26 @@ export const EVENT_CONFIG = {
         category: 'match',
         icon: '🏁',
         fields: [
+            { name: 'clubOrNationalTeam', label: 'Qual o time?', type: 'select', options: ['Clube', 'Seleção'], required: true },
             { name: 'date', label: 'Data', type: 'date' },
             { name: 'homeOrAway', label: 'Local do jogo', type: 'select', options: ['Em Casa', 'Estádio Adversário'], required: true },
-            { name: 'opposingTeam', label: 'Time Adversário', type: 'teamStatus' },
+            { name: 'opposingTeam', label: 'Time Adversário', type: 'teamStatus', required: true },
             { name: 'hour', label: 'Hora', type: 'text' },
             { name: 'weather', label: 'Tempo', type: 'select', options: ['Limpo', 'Parcialmente Limpo', 'Nublado', 'Chuva', 'Neve'] },
             { name: 'competition', label: 'Competição', type: 'text', required: true },
             { name: 'round', label: 'Rodada', type: 'text' },
-            { name: 'tatic', label: 'Tática', type: 'tatic' },
+            { name: 'formation', label: 'Formação', type: 'text', placeholder: 'Ex: 4-3-3, 4-2-3-1, 4-4-2 ...' },
+            { name: 'lineup', label: 'Escalação', type: 'dragdroplineup' },
+            { name: 'style', label: 'Estilo de Jogo', type: 'select', options: ['Ofensivo', 'Defensivo', 'Equilibrado'] },
+            { name: 'strategy', label: 'Estratégia', type: 'textarea', placeholder: 'Descreva a estratégia da equipe...' },
             { name: 'comments', label: 'Comentários', type: 'textarea', placeholder: 'Detalhes relevantes para a partida ...' }
+        ],
+        rules: [
+            '1. Utilize o contexto da temporada para criar uma narrativa sobre o próximo jogo, destacando a importância da partida, os adversários, as expectativas da diretoria e dos torcedores;',
+            '2. Exibição das informações: Time A x Time B, data, hora, nome do estádio de acordo com a informação se o jogo é em casa ou na casa do adversário, clima, competição e rodada;',
+            '3. Fazer uma análise da escalação e formação, quando fornecidos;',
+            '4. Entrevista com o treinador de 1 pergunta, esperar a resposta do usuário;',
+            '5. Apresentar as impressões da imprensa, setoristas e torcedores sobre a partida, destacando as expectativas e opiniões sobre o desempenho do time e do jogador/técnico;'
         ]
     }, 
     halfTime: {
@@ -86,6 +109,11 @@ export const EVENT_CONFIG = {
             { name: 'homePass', label: 'Tentativas de Passe da Casa', type: 'number' },
             { name: 'awayPass', label: 'Tentativas de Passe Visitante', type: 'number' },
             { name: 'summary', label: 'Resumo do Primeiro Tempo', type: 'textarea', placeholder: 'Descreva brevemente como foi o primeiro tempo...' }
+        ],
+        rules: [
+            '1. Análise das estatísticas e dos eventos do primeiro tempo',
+            '2. Reunião da comissão técnica para avaliar o que fazer no segundo tempo',
+            '3. Simule uma entrevista com 1 jogador'
         ]
     },
     endMatch: {
@@ -104,6 +132,13 @@ export const EVENT_CONFIG = {
             { name: 'homePass', label: 'Tentativas de Passe da Casa', type: 'number' },
             { name: 'awayPass', label: 'Tentativas de Passe Visitante', type: 'number' },
             { name: 'summary', label: 'Resumo da partida', type: 'textarea', placeholder: 'Descreva brevemente como foi o jogo...' },
+        ],
+        rules: [
+            '1. Utilize o contexto do jogo e as informações oferecidas pelos eventos de category = "match"',
+            '2. Faça um resumo da partida, utilize o contexto para definir a atuação dos times',
+            '3. Faça uma análise do desempenho do jogador/técnico, destacando os pontos positivos e negativos',
+            '4. Entrevista coletiva com 3 perguntas, espere o usuário responder cada uma separadamente',
+            '5. Apresente as reações da imprensa, setoristas, torcedores e diretoria sobre o desempenho do time e do jogador/técnico, destacando as expectativas e opiniões sobre a partida'
         ]
     },
     goal: {
@@ -113,12 +148,13 @@ export const EVENT_CONFIG = {
         icon: '⚽',
         fields: [
             { name: 'minute', label: 'Minuto', type: 'number', required: true, min: 0, max: 120 },
-            { name: 'player_text', label: 'Jogador', type: 'text', placeholder: 'Nome do jogador' },
-            { name: 'player', label: 'Jogador', type: 'select', options: [] },
+            { name: 'playerText', label: 'Jogador', type: 'text', placeholder: 'Nome do jogador' },
+            { name: 'playerSelect', label: 'Jogador', type: 'select', options: [] },
             { name: 'team', label: 'Time', type: 'select', options: [], required: true },
-            { name: 'assist', label: 'Assistência', type: 'text', placeholder: 'Quem deu a assistência?' },
+            { name: 'assist', label: 'Assistência', type: 'select', options: [] },
             { name: 'goalType', label: 'Tipo de Gol', type: 'select', options: ['Cabeça', 'Chute', 'Falta', 'Pênalti', 'Bicicleta', 'Voleio', 'Gol Contra', 'Outro'] },
-            { name: 'context', label: 'Contexto', type: 'textarea', placeholder: 'Descreva o momento do jogo...' }
+            // { name: 'context', label: 'Contexto', type: 'dragdrop', options:['Cruzamento', 'Invadiu a área', 'Passe em profundidade', ''], placeholder: 'Descreva o momento do jogo...' }
+            { name: 'context', label: 'Contexto', type: 'textarea' }
         ]
     },
     substitution: {
@@ -128,34 +164,25 @@ export const EVENT_CONFIG = {
         icon: '🔄',
         fields: [
             { name: 'minute', label: 'Minuto', type: 'number', required: true, min: 0, max: 120 },
-            { name: 'playerOut', label: 'Jogador Saiu', type: 'text', required: true },
-            { name: 'playerIn', label: 'Jogador Entrou', type: 'text', required: true },
+            { name: 'playerOut', label: 'Jogador Saiu', type: 'text' },
+            { name: 'playerIn', label: 'Jogador Entrou', type: 'text' },
+            { name: 'playerOutSelect', label: 'Jogador Saiu', type: 'select', options: [] },
+            { name: 'playerInSelect', label: 'Jogador Entrou', type: 'select', options: [] },
             { name: 'team', label: 'Time', type: 'select', options: [], required: true },
             { name: 'reason', label: 'Motivo', type: 'select', options: ['Rotação', 'Tática', 'Lesão', 'Físico', 'Técnico', 'Outro'] }
         ]
     },
-    yellowCard: {
-        id: 'yellowCard',
-        label: 'Cartão Amarelo',
+    card: {
+        id: 'card',
+        label: 'Cartão',
         category: 'match',
         fields: [
             { name: 'minute', label: 'Minuto', type: 'number', required: true, min: 0, max: 120 },
-            { name: 'player_text', label: 'Jogador', type: 'text' },
-            { name: 'player', label: 'Jogador', type: 'select', options: [] },
+            { name: 'collor', label: 'Cor do Cartão', type: 'select', options: ['Amarelo', 'Vermelho'], required: true },
+            { name: 'player', label: 'Jogador', type: 'text' },
+            { name: 'playerSelect', label: 'Jogador', type: 'select', options: [] },
             { name: 'team', label: 'Time', type: 'select', options: [], required: true },
             { name: 'reason', label: 'Motivo', type: 'text', placeholder: 'Por que recebeu o cartão?' }
-        ]
-    },
-    redCard: {
-        id: 'redCard',
-        label: 'Cartão Vermelho',
-        category: 'match',
-        fields: [
-            { name: 'minute', label: 'Minuto', type: 'number', required: true, min: 0, max: 120 },
-            { name: 'player_text', label: 'Jogador', type: 'text' },
-            { name: 'player', label: 'Jogador', type: 'select', options: [] },
-            { name: 'team', label: 'Time', type: 'select', options: [], required: true },
-            { name: 'reason', label: 'Motivo', type: 'select', options: ['Falta Grave', 'Falta Matando Contra Ataque', 'Segundo Amarelo', 'Conduta Violenta', 'Mão na Bola', 'Outro'] }
         ]
     },
     penalty: {
@@ -193,7 +220,7 @@ export const EVENT_CONFIG = {
         fields: [
             { name: 'date', label: 'Data', type: 'date' },
             { name: 'player', label: 'Jogador', type: 'text', required: true },
-            { name: 'bodyPart', label: 'Parte do Corpo', type: 'select', options: ['Joelho', 'Tornozelo', 'Coxa', 'Pé', 'Ombro', 'Cabeça', 'Costas', 'Cotovelo', 'Outro'] },
+            { name: 'bodyPart', label: 'Parte do Corpo', type: 'select', options: ['Joelho', 'Tornozelo', 'Coxa', 'Pé', 'Dedo do Pé', 'Ombro', 'Cabeça', 'Costas', 'Cotovelo', 'Outro'] },
             { name: 'severity', label: 'Gravidade', type: 'select', options: ['Leve (1-2 semanas)', 'Moderada (3-6 semanas)', 'Grave (2-3 meses)', 'Longa (6+ meses)'] },
             { name: 'context', label: 'Contexto', type: 'textarea', placeholder: 'Como ocorreu a lesão?' }
         ]
@@ -205,8 +232,14 @@ export const EVENT_CONFIG = {
         icon: '🧍',
         fields: [
             { name: 'date', label: 'Data', type: 'date' },
+            { name: 'playerSelect', label: 'Selecione o Jogador', type: 'select', options: [] },
             { name: 'player', label: 'Jogador', type: 'player' },
+            { name: 'statistics', label: 'Estatisticas', type: 'playerStatistics' },
             { name: 'reason', label: 'Motivo/Descrição', type: 'textarea', placeholder: 'Descreva o que foi alterado no jogador...' }
+        ],
+        rules: [
+            '1. Este evento é destinado a atualizar ou criar contexto para o agente sobre um determinado jogador;',
+            '2. Guarde as informações passadas e utilize como contexto em outras interações caso o nome desde jogador apareça;'
         ]
     },
     playerAnalysis: {
@@ -218,7 +251,12 @@ export const EVENT_CONFIG = {
             { name: 'date', label: 'Data', type: 'date' },
             { name: 'player', label: 'Jogador', type: 'player' },
             { name: 'source', label: 'Origem', type: 'select', options: ['Plantel', 'Base', 'Passe Livre', 'Outro Time'] },
+            { name: 'estimate', label: 'Estimativa', type: 'text', placeholder: 'Valor estimado a fechar negócio' },
             { name: 'analysis', label: 'Análise Detalhada', type: 'textarea', placeholder: 'Descreva outras informações relevantes do jogador...' }
+        ],
+        rules: [
+            '1. Este evento é destinado a analisar uma possível contratação ou promoção de jogador da base;',
+            '2. Crie uma narrativa dos departamentos e diretorias que fizerem sentido com o contexto. Se for um jogador de outro time, pode ser um possível reforço, se for um jogador do plantel, mostrar a evolução ou queda de rendimento, se for jogador da base fazer uma análise de como o jogador pode ser útil ao time;'
         ]
     },
     movePlayerToProfissional: {
@@ -241,6 +279,10 @@ export const EVENT_CONFIG = {
             { name: 'date', label: 'Data', type: 'date' },
             { name: 'team', label: 'Time', type: 'text', required: true },
             { name: 'description', label: 'Descrição', type: 'textarea', placeholder: 'Descreva a informação do time que você acha relevante...' }
+        ],
+        rules: [
+            '1. Este evento é destinado a atualizar ou criar contexto para o agente sobre um determinado time;',
+            '2. Guarde as informações passadas para utilizar em narrativas futuras;'
         ]
     },
     transferProposal: {
@@ -259,8 +301,14 @@ export const EVENT_CONFIG = {
             { name: 'transferType', label: 'Tipo de Transferência', type: 'select', options: ['Compra', 'Venda', 'Empréstimo', 'Empréstimo com Opção de Compra'] },
             { name: 'contractYears', label: 'Duração do Contrato (anos)', type: 'number', min: 0, max: 2 },
             { name: 'others', label: 'Outros detalhes', type: 'textarea', placeholder: 'Outros detalhes que você julgue relevante...' }
-        ]
-    },
+        ],
+        rules: [
+            '1. Este evento é destinado a análise de uma proposta de transferência de algum jogador;',
+            '2. Verifique se é uma venda, uma compra, ou um emprestimo',
+            '3. Analise as informações passadas, contextualize com as informações prévias que você já conhece do jogador',
+            '4. Mostre a opinião do departamento de scounting, do financeiro e da diretoria se a proposta é válida ou não, quais os pontos de atenção e qual seria a proposta ideal para este jogador',
+            '5. Proposta é composta por valor da transferência, duração de contrato, função, salário, bônus e sua condição (opcional), luvas (opcional) e multa (opcional)'
+        ]  },
     transfer: {
         id: 'transfer',
         label: 'Transferência',
@@ -285,6 +333,10 @@ export const EVENT_CONFIG = {
             { name: 'transferGrade', label: 'Nota da Transferência', type: 'select', options: ['A', 'B', 'C', 'D', 'E', 'F'] },
             { name: 'gradeReason', label: 'Motivo para a nota', type: 'text' },
             { name: 'others', label: 'Outros detalhes', type: 'textarea', placeholder: 'Outros detalhes que você julgue relevante...' }
+        ],
+        rules: [
+            '1. Evento destinado a comunicar uma transferência realizada',
+            '2. Utilize as informações passadas e o contexto atual para criar reações da torcida, imprensa, setoristas e da diretoria'
         ]
     },
     retirement: {
@@ -310,8 +362,16 @@ export const EVENT_CONFIG = {
             { name: 'manager', label: 'Treinador', type: 'text', required: true },
             { name: 'fromTeam', label: 'Time Anterior', type: 'text', required: true },
             { name: 'toTeam', label: 'Novo Time', type: 'text', required: true },
+            { name: 'salary', label: 'Salário', type: 'text' },
             { name: 'reason', label: 'Motivo', type: 'select', options: ['Projeto', 'Financeiro', 'Familiar', 'Desafio', 'Outro'] },
-            { name: 'accept', label: 'Aceitou?', type: 'select', options: ['Sim', 'Não', 'Avaliar Proposta'] }
+            { name: 'accept', label: 'Aceitou?', type: 'select', options: ['Sim', 'Não', 'Avaliar Proposta'] },
+            { name: 'others', label: 'Outros detalhes', type: 'textarea', placeholder: 'Outros detalhes que você julgue relevante...' }
+        ],
+        rules: [
+            '1. Evento destinado a informar uma proposta de mudança de clube',
+            '2. Faça um resumo das conquistas do treinador no clube anterior',
+            '3. Faça um breve resumo do time proposto, quais os desafios e pontos positivos para esta mudança',
+            '4. Crie a reação da imprensa, setoristas e torcedores'
         ]
     },
     leagueStatus: {
@@ -359,7 +419,7 @@ export const EVENT_CONFIG = {
         fields: [
             { name: 'date', label: 'Data', type: 'date' },
             { name: 'country', label: 'País', type: 'text', required: true },
-            { name: 'reason', label: 'Motivo', type: 'textarea', placeholder: 'Por que deseja treinar a seleção?' },
+            { name: 'goals', label: 'Objetivos', type: 'textarea', placeholder: 'Quais são os objetivos do time?' },
             { name: 'accept', label: 'Aceitou?', type: 'select', options: ['Sim', 'Não', 'Avaliar Proposta'] }
         ]
     },
@@ -371,7 +431,6 @@ export const EVENT_CONFIG = {
         fields: [
             { name: 'date', label: 'Data', type: 'date' },
             { name: 'competition', label: 'Competição', type: 'text', required: true },
-            { name: 'round', label: 'Rodada', type: 'text' },
             { name: 'rows', label: 'Linhas da Tabela', type: 'tableRows' }
         ]
     },
@@ -382,6 +441,10 @@ export const EVENT_CONFIG = {
         fields: [
             { name: 'date', label: 'Data', type: 'date' },
             { name: 'award', label: 'Premiação', type: 'text', required: true }
+        ],
+        rules: [
+            '1. Evento destinado a registrar uma premiação',
+            '2. Crie notícias da imprensa e reação dos torcedores'
         ]
     },
     news: {
@@ -403,7 +466,28 @@ export const EVENT_CONFIG = {
             { name: 'playerOVR', label: 'OVR do Jogador', type: 'number', min: 0, max: 99 },
             { name: 'playerMarketValue', label: 'Valor de Mercado', type: 'text' },
             { name: 'playerSalary', label: 'Salário', type: 'text' },
-            { name: 'monthOfContract', label: 'Duração do contrato', type: 'number', min: 1, max: 12, required: true }
+            { name: 'monthOfContract', label: 'Duração do contrato', type: 'number', min: 1, max: 12, required: true },
+            { name: 'observation', label: 'Observações', type: 'textarea' }
+        ],
+        rules: [
+            '1. Evento destinado a informar que o jogador está em fim de contrato',
+            '2. Analise se o jogador continua sendo valioso para o time',
+            '3. Crie análises da diretoria, do departamento financeiro e scouting',
+            '4. Caso a análise seja em favor de uma renovação de contrato, crie uma proposta de renovação com salário, duração do contrato, luva, bônus e função'
+        ]
+    },
+    nationalSquadList: {
+        id: 'nationalSquadList',
+        label: 'Convocação para Seleção',
+        category: 'seleção',
+        fields: [
+            { name: 'date', label: 'Data', type: 'date' },
+            { name: 'squad', label: 'Elenco', type: 'textarea' }
+        ],
+        rules: [
+            '1. Evento destinado a informar a convocação de jogadores para a seleção nacional',
+            '2. Analise a lista de convocados, destacando os jogadores que se destacaram',
+            '3. Crie análises da imprensa, setoristas e torcedores sobre a convocação'
         ]
     }
 };
