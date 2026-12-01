@@ -6,8 +6,9 @@ import { isTypeReference, extractNestedData, extractTableRowsData } from '../uti
 import { useEvents } from '../hooks/useEvents';
 import { teamsApi } from '../api/client';
 import { useAuth } from '../contexts/AuthContext';
+import DragDropInput from './DragDropInput';
 
-function DynamicForm({ eventConfig, onSubmit }) {
+function DynamicForm({ event, onSubmit, onChange }) {
     const { user } = useAuth();
     const [formData, setFormData] = useState({});
     const [isSubmitting, setIsSubmitting] = useState(false);
@@ -23,8 +24,13 @@ function DynamicForm({ eventConfig, onSubmit }) {
         }
     }
 
+    // console.log(event.data);
+
     const handleChange = (name, value) => {
         setFormData(prev => ({ ...prev, [name]: value }));
+        if (onChange) {
+            onChange(name, value);
+        }
     };
 
     const handleSubmit = (e) => {
@@ -36,7 +42,7 @@ function DynamicForm({ eventConfig, onSubmit }) {
         const data = {};
 
         // Processar cada campo
-        eventConfig.fields.forEach(field => {
+        event.fields.forEach(field => {
             if (field.type === 'tableRows') {
                 const prefix = field.name || 'rows';
                 data[prefix] = extractTableRowsData(formDataObj, prefix);
@@ -65,7 +71,7 @@ function DynamicForm({ eventConfig, onSubmit }) {
         });
 
         // Validar se a tabela tem dados
-        const rowsField = eventConfig.fields.find(f => f.type === 'tableRows');
+        const rowsField = event.fields.find(f => f.type === 'tableRows');
         if (rowsField) {
             const prefix = rowsField.name || 'rows';
             if (!data[prefix] || data[prefix].length === 0) {
@@ -83,33 +89,35 @@ function DynamicForm({ eventConfig, onSubmit }) {
 
     const renderField = (field, prefix = '') => {
         const fieldName = prefix ? `${prefix}_${field.name}` : field.name;
-        let value = formData[fieldName] || '';
-        const career = JSON.parse(localStorage.getItem(user.id + '_career'));
-        const teamName = career.team.teamName;
-        const fileName = localStorage.getItem('match');
+        let value = formData[fieldName] || event.data[field.name] || '';
 
         const handleFieldChange = (e) => {
             handleChange(fieldName, e.target.value);
         };
 
-        if (fileName && field.type === 'select' && field.name === 'player') {
-            const match = JSON.parse(localStorage.getItem(fileName));
-            if (match) {
-                const starters = match.tatic.starter.split('\n');
-                const subs = match.tatic.subs.split('\n');
-                field.options = (starters + ',' + subs).split(',');
-            }
+        if (field.type === 'dragdrop') {
+            console.log(value);
+            // value = value.split(',').map(v => v.trim()).filter(v => v);
+            let v = value || '';
+
+            return (
+            <div className="content-body">
+                <DragDropInput
+                    label={field.label}
+                    name={fieldName}
+                    value={v}
+                    onChange={(v) => {
+                        value.push(v);
+                    }}
+                    options={field.options}
+                    placeholder="Arraste tags para adicionar"
+                    required={field.required}
+                />
+            </div>
+            );
         }
 
         if (field.type === 'select') {
-            // Loop events to find the event initMatch
-            if (fileName && field.name === 'team') {
-                const match = JSON.parse(localStorage.getItem(fileName));
-                if (match) {
-                    field.options = [teamName, match.opposingTeam.name];
-                }
-            }
-
             return (
                 <div key={fieldName} className="field-group">
                     <label>{field.label}{field.required && <span className="required">*</span>}</label>
@@ -171,10 +179,6 @@ function DynamicForm({ eventConfig, onSubmit }) {
                     name={fieldName}
                 />
             );
-        }
-
-        if (field.type === 'text' && field.name === 'team') {
-            value = teamName;
         }
 
         if (field.type === 'number' && field.label === 'homeScore') {
@@ -392,14 +396,14 @@ function DynamicForm({ eventConfig, onSubmit }) {
         <div className="dynamic-form">
             <div className="form-header">
                 <h2>
-                    <span>{eventConfig.icon || '📌'}</span>
-                    {eventConfig.label}
+                    <span>{event.icon || '📌'}</span>
+                    {event.label}
                 </h2>
-                <span className="category-badge">{eventConfig.category}</span>
+                <span className="category-badge">{event.category}</span>
             </div>
 
             <form id="eventForm" onSubmit={handleSubmit}>
-                {eventConfig.fields.map(field => {
+                {event.fields.map(field => {
                     if (field.type === 'tableRows') {
                         return renderTableRows(field);
                     } else if (isTypeReference(field)) {

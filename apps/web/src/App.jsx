@@ -9,11 +9,12 @@ import DynamicForm from './components/DynamicForm';
 import ProfileManager from './components/auth/ProfileManager';
 import './App.css';
 import LoginForm from './components/auth/LoginForm';
+import EventFactory from './events/EventFactory';
 
 function AppContent() {
     const { user, isAuthenticated, logout } = useAuth();
     const [showProfile, setShowProfile] = useState(false);
-    const { 
+    const {
         events, 
         selectedEvent, 
         setSelectedEvent,
@@ -24,6 +25,48 @@ function AppContent() {
         exportJSON,
         copyToClipboard
     } = useEvents();
+
+    const renderContent = () => {
+        // Se não tiver evento selecionado, mostrar empty state
+        if (!selectedEvent) {
+            return (
+                <div className="empty-state">
+                    <div className="empty-icon">🎮</div>
+                    <h2>Selecione um evento</h2>
+                    <p>Escolha um tipo de evento no menu lateral para registrar</p>
+                </div>
+            );
+        }
+
+        // Buscar a configuração do evento
+        const config = eventConfig[selectedEvent];
+        if (!config) {
+            return (
+                <div className="empty-state">
+                    <div className="empty-icon">❓</div>
+                    <h2>Evento não encontrado</h2>
+                </div>
+            );
+        }
+
+        // ============================================
+        // CRIAR O EVENTO VIA FACTORY
+        // ============================================
+        const eventInstance = EventFactory.createEvent({
+            ...config
+        });
+
+        // Renderizar o evento (cada evento sabe como se renderizar)
+        return eventInstance.render({
+            DynamicForm,
+            selectedEvent,
+            allEvents,
+            addEvents,
+            // Propriedades adicionais que podem ser passadas
+            user,
+            events
+        });
+    };
 
     // Se não estiver autenticado, mostrar login
     if (!isAuthenticated) {
@@ -39,11 +82,12 @@ function AppContent() {
         );
     }
 
-    // const [isSidebarOpen, setIsSidebarOpen] = useState(true);
+    // ============================================
+    // CONFIGURAÇÃO DOS EVENTOS
+    // ============================================
     const allEvents = { ...eventConfig };
-    
-    // Agrupar eventos por categoria
     const groupedEvents = {};
+
     Object.values(allEvents).forEach(event => {
         const category = event.category || 'outro';
         if (!groupedEvents[category]) {
@@ -51,48 +95,6 @@ function AppContent() {
         }
         groupedEvents[category].push(event);
     });
-
-    const handleExport = () => {
-        const data = exportJSON();
-        if (data) {
-            const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = `eventos_${new Date().toISOString().slice(0,10)}.json`;
-            a.click();
-            URL.revokeObjectURL(url);
-        }
-    };
-
-    const sendToAI = () => {
-        const data = exportJSON();
-        if (data) {
-            fetch('http://localhost:3001/api/ai/generate', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json'
-                },
-                body: JSON.stringify({
-                    data: data
-                })
-            })
-            .then(response => response.json())
-            .then(result => {
-                if (result.narrative) {
-                    alert(`Narrativa gerada:\n\n${result.narrative}`);
-                } else {
-                    alert('❌ Falha ao gerar narrativa!');
-                }
-            })
-            .catch(err => {
-                console.error('Erro ao enviar dados para IA:', err);
-                alert('❌ Falha ao enviar dados para IA!');
-            });
-        } else {
-            alert('Não há eventos para enviar à IA.');
-        }
-    }
 
     return (
         <div className="app">
@@ -144,24 +146,7 @@ function AppContent() {
                 </nav>
 
                 <main className="content">
-                    {selectedEvent && allEvents[selectedEvent] ? (
-                        <DynamicForm
-                            eventConfig={allEvents[selectedEvent]}
-                            onSubmit={(data) => {
-                                addEvents({
-                                    eventId: selectedEvent,
-                                    eventLabel: allEvents[selectedEvent].label,
-                                    data: data
-                                });
-                            }}
-                        />
-                    ) : (
-                        <div className="empty-state">
-                            <div className="empty-icon">🎮</div>
-                            <h2>Selecione um evento</h2>
-                            <p>Escolha um tipo de evento no menu lateral para registrar</p>
-                        </div>
-                    )}
+                    {renderContent()}
                 </main>
 
                 <aside className="history">
@@ -176,7 +161,7 @@ function AppContent() {
                                         {new Date(event.timestamp).toLocaleString('pt-BR')}
                                     </span>
                                     <span className="h-title">
-                                        {event.eventIcon} {event.eventLabel}
+                                        {event.icon} {event.label}
                                     </span>
                                     <span className="h-details">
                                         {Object.entries(event.data)

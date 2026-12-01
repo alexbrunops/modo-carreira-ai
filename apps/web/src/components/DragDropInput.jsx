@@ -215,4 +215,4 @@ function DragDropInput({
     );
 }
 
-export default DragDropArrayInput;
+export default DragDropInput;
