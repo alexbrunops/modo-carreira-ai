@@ -5,10 +5,15 @@ class Event extends Component {
         super(config);
         this.id = config.commandId || '';
         this.eventId = config.id;
-        this.eventLabel = config.label;
-        this.eventIcon = config.icon || '📌';
+        this.label = config.label;
+        this.icon = config.icon || '📌';
+        // Mantidos por compatibilidade: parte do código ainda lê estes nomes
+        this.eventLabel = this.label;
+        this.eventIcon = this.icon;
         this.category = config.category || 'outro';
-        this.fields = config.fields || [];
+        // Cópia dos campos: as subclasses preenchem "options" em tempo de
+        // execução e isso não pode vazar para o EVENT_CONFIG global
+        this.fields = (config.fields || []).map(field => ({ ...field }));
         this.isSpecial = config.isSpecial || false;
         this.data = config.data || {};
         this.rules = config.rules || {};

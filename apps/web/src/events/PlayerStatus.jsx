@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import Event from './Event';
 import DynamicForm from '../components/DynamicForm';
+import { getTeamPlayers, teamPlayersKey } from '../utils/storage';
 
 class PlayerStatus extends Event {
     constructor(config) {
@@ -17,9 +18,8 @@ class PlayerStatus extends Event {
             user
         } = props;
 
-        const playersJson = localStorage.getItem(user.id + '_teamPlayers');
-        if (playersJson) {
-            const players = JSON.parse(playersJson);
+        const players = getTeamPlayers(user);
+        if (players.length > 0) {
             players.sort((a, b) => a.shirtNumber - b.shirtNumber);
             this.playerOptions = players.map((p) => p.shirtNumber + ' ' + p.name);
 
@@ -44,57 +44,40 @@ class PlayerStatus extends Event {
                     });
                 }}
                 onChange={(name, value) => {
-                    this.handleChange(name, value);
+                    this.handleChange(name, value, user);
                 }}
             />
         )
     }
 
-    handleChange(name, value) {
-        if (name === 'playerSelect') {  
+    handleChange(name, value, user) {
+        if (name === 'playerSelect') {
             const [shirtNumber, ...nameParts] = value.split(' ');
             const playerName = nameParts.join(' ');
-            const playersJson = localStorage.getItem('1' + '_teamPlayers');
-            if (playersJson) {
-                const players = JSON.parse(playersJson);
-                const player = players.find(p => p.name === playerName);
-                if (player) {
-                    this.data = player;
-                }
+            const player = getTeamPlayers(user).find(p => p.name === playerName);
+            if (player) {
+                this.data = player;
             }
         }
     }
 
     persistData(props) {
         const { user } = props;
-        let { player } = this.data;
+        const { player } = this.data;
+        // Sem nome não há como identificar o jogador no elenco
+        if (!player?.name) return;
+
         const playerName = player.name;
-        const fileName = user.id + '_teamPlayers';
-        let teamPlayers = [];
-        const players = localStorage.getItem(fileName);
+        const fileName = teamPlayersKey(user);
+        const teamPlayers = getTeamPlayers(user);
 
-        if (!players) {
-            localStorage.setItem(fileName, teamPlayers);
+        const existing = teamPlayers.find((p) => p.name === playerName);
+        if (existing) {
+            Object.assign(existing, player);
         } else {
-            teamPlayers = JSON.parse(players);
-        }
-
-        if (player.position !== '') {
-            console.log(player.position);
-            // player.position = player.position.split('/');
-        }
-
-        const p = teamPlayers.filter((p) => p.name === playerName);
-        if (p.length === 0) {
             teamPlayers.push(player);
-        } else {
-            teamPlayers.filter((p) => {
-                if (p.name === playerName) {
-                    Object.assign(p, player);
-                }
-            });
         }
-        
+
         localStorage.setItem(fileName, JSON.stringify(teamPlayers));
     }
 

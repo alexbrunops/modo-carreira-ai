@@ -33,6 +33,9 @@ export function useEvents() {
             ...eventData,
             timestamp: new Date().toISOString()
         };
+        // Grava o estado derivado (partida atual, elenco, carreira...) no
+        // momento do registro, para que os próximos formulários já o vejam
+        persistEvent(newEvent);
         const newEvents = [newEvent, ...events];
         saveEvents(newEvents);
         return newEvent;
@@ -64,34 +67,33 @@ export function useEvents() {
     };
 
     const copyToClipboard = () => {
-        if (events) {
-            persistData(events);
-            const json = JSON.stringify(events);
-            
-            navigator.clipboard.writeText(json).then(() => {
-                alert('✅ JSON copiado para a área de transferência!');
-            }).catch(err => {
-                console.error('Erro ao copiar JSON:', err);
-                alert('❌ Falha ao copiar JSON!');
+        const json = JSON.stringify(events);
+
+        navigator.clipboard.writeText(json).then(() => {
+            alert('✅ JSON copiado para a área de transferência!');
+        }).catch(err => {
+            console.error('Erro ao copiar JSON:', err);
+            alert('❌ Falha ao copiar JSON!');
+        });
+    };
+
+    const persistEvent = (event) => {
+        const baseConfig = EVENT_CONFIG[event.eventId];
+        if (!baseConfig) return;
+
+        try {
+            // Cópia da configuração: o EVENT_CONFIG global não pode ser alterado
+            const eventInstance = EventFactory.createEvent({
+                ...baseConfig,
+                data: event.data,
+                commandId: event.id
             });
+            eventInstance.persistData({ user, e: event });
+        } catch (err) {
+            // Um evento com dados incompletos não deve impedir o registro
+            console.error(`Erro ao gravar os dados do evento "${event.eventId}":`, err);
         }
-    }
-
-    const persistData = (events) => {
-        if (events) {
-            events.map((e) => {
-                let config = EVENT_CONFIG[e.eventId];
-                config.data = e.data;
-                config.commandId = e.id;
-
-                const eventInstance = EventFactory.createEvent({
-                    ...config
-                });
-
-                eventInstance.persistData({user, e});
-            });
-        }
-    }
+    };
 
     return {
         events,

@@ -4,9 +4,12 @@ import { TYPES } from '../config/types';
 import { isTypeReference, extractNestedData, extractTableRowsData } from '../utils/formHelpers';
 import { ToggleSection } from '../components/ToogleSection';
 import DragDropLineup from '../components/DragDropLineup';
+import { useAuth } from '../contexts/AuthContext';
+import { getTeamPlayers } from '../utils/storage';
 // import './InitMatchEvent.css';
 
 function InitMatchForm({event, onSubmit}) {
+    const { user } = useAuth();
     const [formData, setFormData] = useState({});
     const [isSubmitting, setIsSubmitting] = useState(false);
     let starters = [];
@@ -138,9 +141,8 @@ function InitMatchForm({event, onSubmit}) {
             }
     
             if (field.type === 'dragdroplineup') {
-                const playersJson = localStorage.getItem('1' + '_teamPlayers');
-                if (playersJson) {
-                    const players = JSON.parse(playersJson);
+                const players = getTeamPlayers(user);
+                if (players.length > 0) {
                     players.sort((a, b) => a.shirtNumber - b.shirtNumber);
                     event.playerOptions = players.map((p) => p.shirtNumber + ' ' + p.name);
                 }

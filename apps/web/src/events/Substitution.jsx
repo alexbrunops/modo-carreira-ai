@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import Event from './Event';
 import DynamicForm from '../components/DynamicForm';
+import { getCurrentMatch, getMatchTeams } from '../utils/storage';
 
 class Substitution extends Event {
     constructor(config) {
@@ -13,33 +14,23 @@ class Substitution extends Event {
             addEvents,
             user,
         } = props;
-        let teamName;
+        const match = getCurrentMatch();
+        if (match) {
+            const { starters, subs } = match.lineup;
 
-        const carreerData = localStorage.getItem(user.id + '_career');
-        if (carreerData) {
-            const carreer = JSON.parse(carreerData);
-            teamName = carreer.team.teamName;
-        }
-        const matchId = localStorage.getItem('match');
-        const matchData = localStorage.getItem(matchId);
-        if (matchData) {
-            const {lineup, opposingTeam} = JSON.parse(matchData);
-            const lineupData = JSON.parse(lineup);
-            const playerOptions = [...lineupData.starters, ...lineupData.subs];
-            
             this.fields.forEach((f) => {
                 if (f.name === 'playerOutSelect') {
-                    f.options = lineupData.starters;
+                    f.options = starters;
                 }
 
                 if (f.name === 'playerInSelect') {
-                    f.options = lineupData.subs;
+                    f.options = subs;
                 }
-    
+
                 if (f.name === 'team') {
-                    f.options = [teamName, opposingTeam.name];
+                    f.options = getMatchTeams(user, match);
                 }
-            })
+            });
         }
 
         // let fieldPlayer = this.fields.playerSelect;

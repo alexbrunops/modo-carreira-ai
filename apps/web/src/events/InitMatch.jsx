@@ -44,9 +44,8 @@ class InitMatch extends Event {
     }
 
     persistData(props) {
-        const { opposingTeam } = this.data;
-        const { name } = opposingTeam;
-        const fileName = (this.id + name);
+        const opponentName = this.data?.opposingTeam?.name || '';
+        const fileName = `${this.id}${opponentName}`;
 
         localStorage.setItem(fileName, JSON.stringify(this.data));
         localStorage.setItem('match', fileName);
