@@ -10,6 +10,7 @@ import ProfileManager from './components/auth/ProfileManager';
 import './App.css';
 import LoginForm from './components/auth/LoginForm';
 import EventFactory from './events/EventFactory';
+import { EVENT_CONFIG } from './config/event-config';
 
 function AppContent() {
     const { user, isAuthenticated, logout } = useAuth();
@@ -56,16 +57,22 @@ function AppContent() {
             ...config
         });
 
-        // Renderizar o evento (cada evento sabe como se renderizar)
-        return eventInstance.render({
-            DynamicForm,
-            selectedEvent,
-            allEvents,
-            addEvents,
-            // Propriedades adicionais que podem ser passadas
-            user,
-            events
-        });
+        // Renderizar o evento (cada evento sabe como se renderizar).
+        // A key recria o formulário ao trocar de evento, para que valores
+        // digitados em um evento não apareçam no próximo.
+        return (
+            <React.Fragment key={selectedEvent}>
+                {eventInstance.render({
+                    DynamicForm,
+                    selectedEvent,
+                    allEvents,
+                    addEvents,
+                    // Propriedades adicionais que podem ser passadas
+                    user,
+                    events
+                })}
+            </React.Fragment>
+        );
     };
 
     // Se não estiver autenticado, mostrar login
@@ -161,11 +168,11 @@ function AppContent() {
                                         {new Date(event.timestamp).toLocaleString('pt-BR')}
                                     </span>
                                     <span className="h-title">
-                                        {event.icon} {event.label}
+                                        {getEventIcon(event)} {getEventLabel(event)}
                                     </span>
                                     <span className="h-details">
-                                        {Object.entries(event.data)
-                                            .map(([key, value]) => `${key}: ${value}`)
+                                        {Object.entries(event.data || {})
+                                            .map(([key, value]) => `${key}: ${formatHistoryValue(value)}`)
                                             .join(' | ')}
                                     </span>
                                     <button 
@@ -185,9 +192,31 @@ function AppContent() {
     );
 }
 
+// Eventos antigos foram salvos sem título/ícone; busca na configuração
+function getEventLabel(event) {
+    return event.eventLabel || EVENT_CONFIG[event.eventId]?.label || event.eventId;
+}
+
+function getEventIcon(event) {
+    return event.eventIcon || EVENT_CONFIG[event.eventId]?.icon || '📌';
+}
+
+function formatHistoryValue(value) {
+    if (value !== null && typeof value === 'object') {
+        return JSON.stringify(value);
+    }
+    return value;
+}
+
 function getCategoryLabel(category) {
     const labels = {
+        'jogo': '🎮 Jogo',
+        'match': '📊 Eventos de Partida',
         'partida': '📊 Eventos de Partida',
+        'financeiro': '💰 Financeiro',
+        'comunicacao': '💬 Comunicação',
+        'treinador': '🧑‍💼 Treinador',
+        'seleção': '🌎 Seleção',
         'jogador': '👤 Jogador',
         'time': '🏛️ Time',
         'transferencia': '💸 Transferências',

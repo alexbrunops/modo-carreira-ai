@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import Event from './Event';
 import DynamicForm from '../components/DynamicForm';
+import { getCurrentMatch, getMatchTeams } from '../utils/storage';
 
 class Goal extends Event {
     constructor(config) {
@@ -13,29 +14,20 @@ class Goal extends Event {
             addEvents,
             user,
         } = props;
-        let teamName;
+        const match = getCurrentMatch();
+        if (match) {
+            const { starters, subs } = match.lineup;
+            const playerOptions = [...starters, ...subs];
 
-        const carreerData = localStorage.getItem(user.id + '_career');
-        if (carreerData) {
-            const carreer = JSON.parse(carreerData);
-            teamName = carreer.team.teamName;
-        }
-        const matchId = localStorage.getItem('match');
-        const matchData = localStorage.getItem(matchId);
-        if (matchData) {
-            const {lineup, opposingTeam} = JSON.parse(matchData);
-            const lineupData = JSON.parse(lineup);
-            const playerOptions = [...lineupData.starters, ...lineupData.subs];
-            
             this.fields.forEach((f) => {
                 if (f.name === 'playerSelect' || f.name === 'assist') {
                     f.options = playerOptions;
                 }
-    
+
                 if (f.name === 'team') {
-                    f.options = [teamName, opposingTeam.name];
+                    f.options = getMatchTeams(user, match);
                 }
-            })
+            });
         }
 
         return (

@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import Event from './Event';
 import DynamicForm from '../components/DynamicForm';
+import { getTeamPlayers, teamPlayersKey } from '../utils/storage';
 
 class Transfer extends Event {
     constructor(config) {
@@ -43,9 +44,8 @@ class Transfer extends Event {
             toTeam,
             playerForTrade
         } = this.data;
-        const fileName = user.id + '_teamPlayers';
-        const players = localStorage.getItem(fileName);
-        let teamPlayers = JSON.parse(players);
+        const fileName = teamPlayersKey(user);
+        let teamPlayers = getTeamPlayers(user);
 
         if (transferType === 'Venda') {
             teamPlayers = teamPlayers.filter((p) => p.name !== player);

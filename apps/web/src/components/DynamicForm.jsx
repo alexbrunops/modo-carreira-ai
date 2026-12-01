@@ -8,6 +8,23 @@ import { teamsApi } from '../api/client';
 import { useAuth } from '../contexts/AuthContext';
 import DragDropInput from './DragDropInput';
 
+// O DragDropInput trabalha com lista. Valores salvos podem vir como lista,
+// como o JSON do input hidden ('["GL","ZAG"]') ou como texto ("GL/ZAG").
+function toItemList(value) {
+    if (Array.isArray(value)) return value;
+    if (!value) return [];
+    const text = String(value).trim();
+    if (text.startsWith('[')) {
+        try {
+            const parsed = JSON.parse(text);
+            if (Array.isArray(parsed)) return parsed;
+        } catch {
+            // segue para o formato texto
+        }
+    }
+    return text.split(/[/,]/).map(v => v.trim()).filter(Boolean);
+}
+
 function DynamicForm({ event, onSubmit, onChange }) {
     const { user } = useAuth();
     const [formData, setFormData] = useState({});
@@ -96,18 +113,16 @@ function DynamicForm({ event, onSubmit, onChange }) {
         };
 
         if (field.type === 'dragdrop') {
-            console.log(value);
-            // value = value.split(',').map(v => v.trim()).filter(v => v);
-            let v = value || '';
+            const items = toItemList(value);
 
             return (
-            <div className="content-body">
+            <div key={fieldName} className="content-body">
                 <DragDropInput
                     label={field.label}
                     name={fieldName}
-                    value={v}
-                    onChange={(v) => {
-                        value.push(v);
+                    value={items}
+                    onChange={(newItems) => {
+                        handleChange(fieldName, newItems);
                     }}
                     options={field.options}
                     placeholder="Arraste tags para adicionar"

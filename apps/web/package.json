@@ -15,7 +15,8 @@
     "axios": "^0.27.2",
     "zustand": "^4.3.9",
     "react-hook-form": "^7.43.9",
-    "@hookform/resolvers": "^2.9.11"
+    "@hookform/resolvers": "^2.9.11",
+    "array-move": "^4.0.0"
   },
   "devDependencies": {
     "@types/react": "^17.0.50",
